@@ -5,6 +5,10 @@
 #   ./cases.sh --keep       keep test/.work/ (later runs skip build and deploy)
 #   ./cases.sh PATTERN      only the cases whose name matches PATTERN (grep -E)
 #
+# Progress goes to stderr, one line per case before it runs:
+# "[ 9/48] 03:12 NAME" (case number of those selected, time since the start),
+# and a line when a build variant is built and deployed.
+#
 # Each case starts from a fresh state: learning (*.userdb,
 # mixed_predict.user.txt) and settings (mixed_*.custom.yaml) are removed first.
 # A build variant (build.sh options) gets its own folder, built and deployed
@@ -49,6 +53,13 @@ for a in "$@"; do
 done
 
 pass=0 fail=0 skipped=0
+# the cases to run, for the progress lines
+TOTAL="$(grep -oP '^tc "\K[^"]*' "$HERE/cases.txt" | grep -cE -- "${FILTER:-.}")"
+NUM=0
+progress() {
+	local t=$SECONDS
+	printf '[%*d/%d] %02d:%02d %s\n' "${#TOTAL}" "$NUM" "$TOTAL" $((t / 60)) $((t % 60)) "$1" >&2
+}
 failed=()
 CUR="" OUT="" DIR="" SCHEMA="" SKIP=0
 
@@ -60,6 +71,7 @@ variant_dir() {
 	if [ ! -f "$dir/.built" ]; then
 		rm -rf "$dir"
 		mkdir -p "$dir"
+		echo "        building ${opts:-default} (build.sh, then the first deploy)" >&2
 		# shellcheck disable=SC2086
 		"$REPO/build.sh" --out "$dir" $opts >/dev/null || { echo "build.sh $opts failed" >&2; exit 1; }
 		touch "$dir/.built"
@@ -108,6 +120,8 @@ tc() {
 		return
 	fi
 	SKIP=0
+	NUM=$((NUM + 1))
+	progress "$CUR"
 	DIR="$(variant_dir "$build")"
 	rm -rf "$DIR"/*.userdb "$DIR"/mixed_predict.user.txt \
 		"$DIR"/mixed_quick.custom.yaml "$DIR"/mixed_cangjie.custom.yaml
