@@ -11,6 +11,11 @@
 --
 -- Kept only while the input grows or shrinks at its end; an edit in the
 -- middle (Left, then a letter) falls back to small letters.
+--
+-- Trime's Shift stays on for space and Return too (Shift+space): while
+-- there is input they are sent on without Shift, so they do what space and
+-- Return do (raw: "HJ" + space gives "HJ ", not the first candidate).
+-- The input line shows the capitals: lua/mixed_case_preedit.lua.
 
 local kRejected, kAccepted, kNoop = 0, 1, 2
 
@@ -61,16 +66,29 @@ function P.func(key, env)
 	if code >= 0x41 and code <= 0x5a then               -- A-Z
 		local before, cased = ctx.input, typed(ctx)
 		local ch = string.char(code)
+		-- set before: the candidates (mixed_case_preedit.lua) are made
+		-- while the small letter is processed
+		ctx:set_property("mixed_cased", cased .. ch)
 		if not env.engine:process_key(KeyEvent(ch:lower())) then
+			ctx:set_property("mixed_cased", cased)
 			return kNoop                    -- nothing took it: as before
 		end
-		if ctx.input == before .. ch:lower() then
-			ctx:set_property("mixed_cased", cased .. ch)
+		if ctx.input ~= before .. ch:lower() then
+			ctx:set_property("mixed_cased", ctx.input)
 		end
 		return kAccepted
 	end
+	-- Shift+space, Shift+Return: as space and Return
+	if key:shift() and (code == 0x20 or code == 0xff0d)
+			and not ctx.composition:empty() then
+		local plain = code == 0x20 and "space" or "Return"
+		if env.engine:process_key(KeyEvent(plain)) then
+			return kAccepted
+		end
+		return kNoop
+	end
 	-- Return commits the letters (express_editor): as typed
-	if key:repr() == "Return" and ctx.input ~= "" then
+	if code == 0xff0d and ctx.input ~= "" then
 		local t = typed(ctx)
 		if t ~= ctx.input then
 			ctx.input = t

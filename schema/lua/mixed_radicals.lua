@@ -38,7 +38,9 @@ function F.func(input, env)
 	local n, done = 0, false
 	for cand in input:iter() do
 		n = n + 1
-		mine.preedit = cand.preedit
+		if not done then                -- not after: a later filter may
+			mine.preedit = cand.preedit -- change it (mixed_case_preedit.lua)
+		end
 		if not done and n == env.pos then
 			yield(mine)
 			done = true

@@ -41,6 +41,7 @@ engine:
     - table_translator@english
   filters:
     - lua_filter@*mixed_radicals     # Cangjie radicals as a candidate; lua/mixed_radicals.lua
+    - lua_filter@*mixed_case_preedit # the input line shows capitals as typed
 
 # Read by lua/mixed_paging.lua, mixed_predict.lua and mixed_radicals.lua.
 # Change them in mixed_quick.custom.yaml (see README, "Settings"), not here.

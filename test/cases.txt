@@ -162,3 +162,16 @@ has 'commit: Hello $'
 
 tc "case: BackSpace keeps the capitals, digit typed" mixed_cangjie --build "--android" -- HQix '{BackSpace}' 2
 has 'commit: HQi2$'
+
+tc "case: input line shows the capitals (HJ 竹十)" mixed_cangjie -- HJ
+has 'input:  HJ 竹十'
+has '1\.竹十 '
+
+tc "case: Trime Shift+space types the letters, not 竹十" mixed_cangjie --build "--android" -- '{Shift+H}{Shift+J}' '{Shift+space}'
+has 'commit: HJ $'
+
+tc "case: Shift+Return types the letters" mixed_quick -- '{Shift+H}{Shift+J}' '{Shift+Return}'
+has 'commit: HJ$'
+
+tc "case: Shift+space pages, as space (page mode)" mixed_quick -- HJ '{Shift+space}'
+has 'page 2/'
