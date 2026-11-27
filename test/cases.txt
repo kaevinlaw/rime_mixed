@@ -141,3 +141,24 @@ learned "我→的最愛 1 愛→人 1"
 tc "phrases: after 我 的, the 我的 key comes first (最愛)" mixed_quick -- hqi 2 hapi 2
 has 'commit: 的'
 has 'page 1/\d+: 1\.最愛 2\.當'
+
+## capitals (Trime Shift/Caps): looked up as small letters, typed as typed
+
+tc "case: HQI lists 我 as hqi does" mixed_cangjie -- HQI
+has '\.我 '
+
+tc "case: Hqi lists 我, radicals shown" mixed_cangjie -- Hqi
+has '1\.竹手戈 '
+has '\.我 '
+
+tc "case: fuzzy works with capitals (HQO)" mixed_cangjie -- HQO
+has '1\.竹手人 2\.失 3\.我 '
+
+tc "case: Return types the letters as typed" mixed_quick -- Hqi '{Return}'
+has 'commit: Hqi$'
+
+tc "case: raw space keeps the capitals" mixed_cangjie --build "--android" -- Hello '{space}'
+has 'commit: Hello $'
+
+tc "case: BackSpace keeps the capitals, digit typed" mixed_cangjie --build "--android" -- HQix '{BackSpace}' 2
+has 'commit: HQi2$'

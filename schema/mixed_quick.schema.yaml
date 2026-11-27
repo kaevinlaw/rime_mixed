@@ -18,6 +18,7 @@ switches:
 
 engine:
   processors:
+    - lua_processor@*mixed_case      # capitals look up as small letters; lua/mixed_case.lua
     - lua_processor@*mixed_paging    # space, see mixed/space; lua/mixed_paging.lua
     - lua_processor@*mixed_predict   # associated phrases, lua/mixed_predict.lua
     - ascii_composer

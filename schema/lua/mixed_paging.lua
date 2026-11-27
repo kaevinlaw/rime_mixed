@@ -29,6 +29,9 @@
 
 local kRejected, kAccepted, kNoop = 0, 1, 2
 
+-- the letters as typed, capitals kept (lua/mixed_case.lua)
+local typed = require("mixed_case").typed
+
 -- next page, wrapping to the first
 local function page(ctx, env)
 	local seg = ctx.composition:back()
@@ -131,7 +134,7 @@ function P.func(key, env)
 			and not ctx.composition:empty() then
 		local d = digit(key)
 		if d and ctx.input ~= "" then
-			commit(env, ctx.input .. d)     -- letters and the digit
+			commit(env, typed(ctx) .. d)    -- letters and the digit
 			ctx:clear()
 			return kAccepted
 		elseif d then
@@ -155,7 +158,7 @@ function P.func(key, env)
 		local ch = punctuation(key)
 		if ch then
 			if ctx.input ~= "" then
-				commit(env, ctx.input .. ch)     -- letters: ASCII
+				commit(env, typed(ctx) .. ch)    -- letters: ASCII
 				ctx:clear()
 				return kAccepted
 			end
@@ -179,7 +182,7 @@ function P.func(key, env)
 	if ctx.input == "" or not space then
 		return kNoop                    -- associated phrases: mixed_predict
 	end
-	commit(env, ctx.input .. " ")
+	commit(env, typed(ctx) .. " ")
 	ctx:clear()
 	return kAccepted
 end
